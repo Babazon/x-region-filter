@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X Region Filter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="../icons/icon32.png" alt="" width="26" height="26">
+      <div>
+        <h1>X Region Filter</h1>
+        <p id="statusLine">Loading…</p>
+      </div>
+    </div>
+    <label class="switch" title="Enable or disable filtering">
+      <input id="enabled" type="checkbox">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <div id="notice" class="notice hidden"></div>
+
+  <section class="stats" aria-label="Today's activity">
+    <div><strong id="statHidden">–</strong><span>hidden today</span></div>
+    <div><strong id="statChecked">–</strong><span>checked today</span></div>
+    <div><strong id="statBlocked">–</strong><span>filters</span></div>
+    <div><strong id="statCache">–</strong><span>cached</span></div>
+  </section>
+
+  <section class="lookup">
+    <h2>Check an account</h2>
+    <form id="lookupForm">
+      <input id="handleInput" type="text" placeholder="@handle" autocomplete="off" spellcheck="false" maxlength="16" aria-label="X handle">
+      <button id="lookupBtn" type="submit">Check</button>
+    </form>
+    <div id="lookupResult" class="result hidden" aria-live="polite"></div>
+  </section>
+
+  <section class="actions">
+    <button id="rescan" type="button">Rescan</button>
+    <button id="clear" type="button">Clear cache</button>
+    <button id="options" type="button" class="primary">Options</button>
+  </section>
+
+  <footer>
+    <span id="rateInfo" class="muted"></span>
+    <span class="muted">Local-only · no telemetry</span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="data/countries.js"></script>
+  <script src="data/regions.js"></script>
+  <script src="geo.js"></script>
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

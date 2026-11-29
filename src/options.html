@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X Region Filter — Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="page-head">
+    <div class="brand">
+      <img src="../icons/icon48.png" alt="" width="38" height="38">
+      <div>
+        <h1>X Region Filter</h1>
+        <p>Hide posts and replies by the region X reports for each account.</p>
+      </div>
+    </div>
+    <label class="switch" title="Enable or disable filtering">
+      <input id="enabled" type="checkbox">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <main>
+    <section class="card status-card">
+      <div class="stat"><strong id="statBlocked">0</strong><span>filters</span></div>
+      <div class="stat"><strong id="statHidden">0</strong><span>hidden today</span></div>
+      <div class="stat"><strong id="statChecked">0</strong><span>checked today</span></div>
+      <div class="stat"><strong id="statCache">0</strong><span>accounts cached</span></div>
+      <div class="status-actions">
+        <button id="rescan" type="button">Rescan open tabs</button>
+        <button id="clear" type="button">Clear cache</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Blocked regions</h2>
+          <p class="hint">Check a country or an X region label. Both “Account based in” and (optionally) “Connected via” are matched against this list.</p>
+        </div>
+        <div class="search">
+          <input id="search" type="search" placeholder="Search countries…" autocomplete="off" aria-label="Search countries">
+        </div>
+      </div>
+
+      <div id="selectionSummary" class="selection-summary"></div>
+
+      <h3 class="subhead">X region labels</h3>
+      <div id="regionChips" class="region-chips"></div>
+
+      <h3 class="subhead">Countries and territories</h3>
+      <div id="countryGroups" class="country-groups"></div>
+
+      <div class="bulk">
+        <button id="selectShown" type="button">Select all shown</button>
+        <button id="clearShown" type="button">Clear shown</button>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="card">
+        <h2>Matching</h2>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Also match “Connected via”</strong>
+            <span>Hide accounts whose App Store / Play Store region is blocked, even if their account location is not.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="matchSource"><span class="slider"></span></span>
+        </label>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Ignore possibly inaccurate locations</strong>
+            <span>X flags some accounts as possibly inaccurate (for example, VPN use). Do not hide those accounts on location alone.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="requireAccurate"><span class="slider"></span></span>
+        </label>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Check quoted posts too</strong>
+            <span>Hide a post if the author of the quoted post is blocked, not just the outer author.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="alsoQuoted"><span class="slider"></span></span>
+        </label>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Check reposters</strong>
+            <span>Hide a repost if the account that reposted it is blocked.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="alsoReposts"><span class="slider"></span></span>
+        </label>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Hide matching people cells</strong>
+            <span>Also hide blocked accounts in “Who to follow”, search people results, and similar lists.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="hideUserCells"><span class="slider"></span></span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Display</h2>
+
+        <label class="field">
+          <span>When a post matches</span>
+          <select data-setting="hideMode">
+            <option value="remove">Hide it completely</option>
+            <option value="placeholder">Collapse to a small “hidden” bar</option>
+            <option value="dim">Dim it and keep it clickable</option>
+          </select>
+        </label>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Show region badges</strong>
+            <span>Add a small country or region label next to checked posts. A “?” means X flagged the location as possibly inaccurate.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="showBadges"><span class="slider"></span></span>
+        </label>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Collapse posts until checked</strong>
+            <span>Experimental. Hides posts until their author’s region has been looked up. Makes the timeline sparse while the queue catches up.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="holdUntilChecked"><span class="slider"></span></span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Lookups</h2>
+
+        <label class="setting">
+          <span class="setting-text">
+            <strong>Look up regions automatically</strong>
+            <span>Ask X for the account’s region when a post scrolls into view. Results are cached locally.</span>
+          </span>
+          <span class="switch small"><input type="checkbox" data-setting="autoLookup"><span class="slider"></span></span>
+        </label>
+
+        <label class="field">
+          <span>Lookup speed</span>
+          <select data-setting="lookupSpeed" id="lookupSpeed">
+            <option value="gentle">Gentle — 1 lookup every 2 seconds</option>
+            <option value="normal">Normal — 1 lookup per second</option>
+            <option value="fast">Fast — 2 lookups in flight, 0.4s apart</option>
+          </select>
+        </label>
+
+        <p class="hint" id="speedHint">Normal starts one lookup per second. X may rate-limit bursts; the extension pauses and resumes automatically.</p>
+
+        <details class="advanced">
+          <summary>Advanced endpoint override</summary>
+          <label class="field">
+            <span>AboutAccountQuery URL</span>
+            <input type="text" data-setting="aboutEndpoint" id="aboutEndpoint" placeholder="https://x.com/i/api/graphql/&lt;queryId&gt;/AboutAccountQuery" spellcheck="false">
+          </label>
+          <p class="hint">Leave empty to discover X’s current query ID automatically. The extension also learns it when X itself opens an “About this account” panel.</p>
+        </details>
+
+        <details class="advanced">
+          <summary>Manual authentication (optional)</summary>
+          <p class="hint">The extension normally reuses the auth headers X already sends. Only set these if lookups stop with an auth error. They are stored locally and never included in exports.</p>
+          <label class="field">
+            <span>Authorization value <small>usually starts with “Bearer”</small></span>
+            <input type="password" data-setting="authToken" id="authToken" placeholder="Bearer …" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>CSRF token <small>the ct0 cookie value</small></span>
+            <input type="password" data-setting="csrfToken" id="csrfToken" placeholder="ct0 value" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="backup-actions">
+            <button id="clearTokens" type="button">Clear saved tokens</button>
+          </div>
+          <p class="hint">Treat these like passwords. If you paste a token from another browser session, it may expire or be rejected by X.</p>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Account lists</h2>
+
+        <label class="field">
+          <span>Always allow <small>one @handle per line</small></span>
+          <textarea id="allowlist" rows="4" placeholder="friend&#10;@another_account" spellcheck="false"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Always hide <small>one @handle per line</small></span>
+          <textarea id="forceHide" rows="4" placeholder="spam_account" spellcheck="false"></textarea>
+        </label>
+
+        <p class="hint">Allow wins over every filter. “Always hide” works even when the account has no region data.</p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Backup and reset</h2>
+      <div class="backup-actions">
+        <button id="export" type="button">Export settings</button>
+        <button id="import" type="button">Import settings</button>
+        <button id="reset" type="button" class="danger">Reset everything</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="hint">Everything stays in this browser profile. No account data, filters, or settings are sent anywhere.</p>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <span id="saveState" class="muted">Saved locally</span>
+    <span class="muted">X Region Filter · local-only</span>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="data/countries.js"></script>
+  <script src="data/regions.js"></script>
+  <script src="geo.js"></script>
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

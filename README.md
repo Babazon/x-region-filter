@@ -18,6 +18,7 @@ No third-party service is contacted. Filters, account data, and settings stay in
 - Optionally checks quoted posts and the account that reposted a post.
 - Optionally hides matching accounts in “Who to follow”, search people results, and similar cells.
 - Shows a small country/region badge next to checked posts (optional).
+- Shows a session count on the toolbar icon for posts and replies hidden since the current x.com page loaded.
 - Can hide a post completely, collapse it to a small “hidden” bar, or dim it.
 - Supports manual **always allow** and **always hide** account lists.
 - Caches each account’s region locally for 30 days (3 days when X has no data), so scrolling does not re-query the same accounts.

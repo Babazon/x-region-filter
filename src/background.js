@@ -41,7 +41,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         chrome.action.setBadgeText({ tabId, text }),
         chrome.action.setTitle({
           tabId,
-          title: count > 0 ? `X Region Filter — ${count} hidden today` : "X Region Filter"
+          title: count > 0 ? `X Region Filter — ${count} blocked this session` : "X Region Filter"
         })
       ]).catch(() => {});
     } catch {

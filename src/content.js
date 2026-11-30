@@ -29,6 +29,9 @@
     allow: new Set(),
     forceHide: new Set(),
     stats: { date: todayKey(), hidden: 0, checked: 0 },
+    // Session counters reset when the x.com page reloads.
+    sessionHidden: 0,
+    sessionCells: 0,
     enabled: true,
     ready: false,
     counted: new Set(),
@@ -38,6 +41,7 @@
     scanTimer: 0,
     cacheTimer: 0,
     statsTimer: 0,
+    badgeTimer: 0,
     mutationTimer: 0,
     batch: new Set(),
     status: null
@@ -110,22 +114,32 @@
     }
   }
 
+  function scheduleBadge() {
+    if (state.badgeTimer) return;
+    state.badgeTimer = setTimeout(() => {
+      state.badgeTimer = 0;
+      sendBadge(state.enabled ? state.sessionHidden : 0);
+    }, 250);
+  }
+
   function scheduleStatsSave() {
     if (state.statsTimer) return;
     state.statsTimer = setTimeout(() => {
       state.statsTimer = 0;
       const stats = currentStats();
       try { chrome.storage.local.set({ stats }); } catch { /* ignore */ }
-      sendBadge(stats.hidden);
     }, 800);
   }
 
-  function recordHidden(key) {
+  function recordHidden(key, kind = "post") {
     if (!key || state.counted.has(key)) return;
     if (state.counted.size > 20000) state.counted.clear();
     state.counted.add(key);
     currentStats().hidden += 1;
+    if (kind === "cell") state.sessionCells += 1;
+    else state.sessionHidden += 1;
     scheduleStatsSave();
+    scheduleBadge();
   }
 
   function recordChecked(handle) {
@@ -440,7 +454,7 @@
     const decision = decide(handle);
     if (decision.hidden && state.settings.hideUserCells) {
       if (cell.dataset.xrgHiddenFor !== handle) {
-        recordHidden(`u:${handle}`);
+        recordHidden(`u:${handle}`, "cell");
         cell.dataset.xrgHiddenFor = handle;
       }
       cell.classList.remove("xrg-dim");
@@ -568,7 +582,7 @@
       scanAll();
       enqueueVisible();
     }
-    sendBadge(state.enabled ? currentStats().hidden : 0);
+    sendBadge(state.enabled ? state.sessionHidden : 0);
   }
 
   /* ---------- mutations ---------- */
@@ -656,6 +670,8 @@
       blockedCount: state.blocked.size,
       cacheCount: state.cache.size,
       stats: currentStats(),
+      sessionHidden: state.sessionHidden,
+      sessionCells: state.sessionCells,
       status: client ? client.getStatus() : null,
       settings: publicSettings
     };
@@ -699,6 +715,12 @@
       state.checkedHandles.clear();
       state.pendingUntil.clear();
       state.stats = { date: todayKey(), hidden: 0, checked: 0 };
+      state.sessionHidden = 0;
+      state.sessionCells = 0;
+      if (state.badgeTimer) {
+        clearTimeout(state.badgeTimer);
+        state.badgeTimer = 0;
+      }
       if (client) client.failures.clear();
       persistCache();
       try { chrome.storage.local.set({ stats: state.stats }); } catch { /* ignore */ }
@@ -790,7 +812,7 @@
     });
 
     state.ready = true;
-    sendBadge(state.enabled ? currentStats().hidden : 0);
+    sendBadge(state.enabled ? state.sessionHidden : 0);
     if (document.body) start();
     else document.addEventListener("DOMContentLoaded", start, { once: true });
   }

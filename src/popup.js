@@ -103,7 +103,15 @@
     els.enabled.checked = !!settings.enabled;
 
     const stats = (status && status.stats) || { hidden: 0, checked: 0 };
-    els.statHidden.textContent = Number(stats.hidden) || 0;
+    const sessionHidden = status && Number.isFinite(status.sessionHidden)
+      ? status.sessionHidden
+      : status && status.fallback
+        ? "–"
+        : Number(stats.hidden) || 0;
+    els.statHidden.textContent = sessionHidden;
+    els.statHidden.title = status && status.fallback
+      ? "Reload the x.com tab to see the session count."
+      : "Posts and replies hidden since this x.com page loaded.";
     els.statChecked.textContent = Number(stats.checked) || 0;
     els.statBlocked.textContent = settings.blocked.length;
     els.statCache.textContent = status && Number.isFinite(status.cacheCount) ? status.cacheCount : "–";
@@ -122,6 +130,8 @@
       line = `Filtering · ${status.status.queue} in queue`;
     } else if (status.status && status.status.active > 0) {
       line = "Filtering · checking accounts";
+    } else if (Number(status.sessionHidden) > 0) {
+      line = `Filtering · ${status.sessionHidden} blocked this session`;
     }
     els.statusLine.textContent = line;
 

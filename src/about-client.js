@@ -1,6 +1,13 @@
 /* Rate-limited client for X's AboutAccountQuery. Runs in the isolated world. */
 (() => {
-  const QUERY_IDS = ["zs_jFPFT78rBpXv9Z3U2YQ", "XRqGa7EeokUU5kppkh13EA"];
+  // Current AboutAccountQuery ID, with older IDs kept as fallbacks.
+  // X rotates these; the page hook also learns the live endpoint whenever
+  // the user opens an account's "About this account" panel.
+  const QUERY_IDS = [
+    "R6gGgMGsdart9aosWYQybw",
+    "zs_jFPFT78rBpXv9Z3U2YQ",
+    "XRqGa7EeokUU5kppkh13EA"
+  ];
   const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
   const NONE_TTL = 3 * 24 * 60 * 60 * 1000;
   const FAILURE_COOLDOWN = 5 * 60 * 1000;
